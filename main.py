@@ -1,14 +1,17 @@
 import os
 from dotenv import load_dotenv
-import openai
+from openai import OpenAI
 from telegram import Update, ReplyKeyboardMarkup, ReplyKeyboardRemove
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, ContextTypes, filters, ConversationHandler
 
 # Загрузка переменных окружения из .env
 load_dotenv()
 TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-openai.api_key = os.environ["OPENROUTER_API_KEY"]
-openai.api_base = "https://openrouter.ai/api/v1"
+
+client = OpenAI(
+    api_key=os.environ["OPENROUTER_API_KEY"],
+    base_url="https://openrouter.ai/api/v1"
+)
 
 CHOOSE_PLATFORM, ENTER_TOPIC = range(2)
 
@@ -49,7 +52,7 @@ VK/OK: нейтральный стиль, 1–2 абзаца, дружелюбн
 """
 
     try:
-        response = openai.ChatCompletion.create(
+        response = client.chat.completions.create(
             model="gpt-3.5-turbo",
             messages=[
                 {"role": "system", "content": "Ты копирайтер, создающий тексты для соцсетей."},
